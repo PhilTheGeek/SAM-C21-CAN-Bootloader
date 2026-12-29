@@ -25,6 +25,27 @@ protects the first 8 KiB (datasheet DS60001479N, section 27). Preserve
 unrelated fuses. Use no main-flash EEPROM emulation, unlocked application
 and metadata regions, and watchdog always-on disabled.
 
+## TCAN334 boards
+
+Run `make tcan334` for all five boards or `make J18A-PB16-PB17` for one.
+Use the exact target from the table. Program `build/ATSAMC21<Target>-TCAN334.bin`
+at address zero via SWD. The matching `-probe.bin` is a test application
+for upload over CAN.
+
+| Target | Controller | TX | RX | Outputs held low |
+|---|---|---|---|---|
+| E16A-PA19-PA22 | CAN0 | PA24 | PA25 | PA19, PA22 |
+| E16A-PA22-PA23 | CAN0 | PA24 | PA25 | PA22, PA23 |
+| G18A-PA20-PA25 | CAN0 | PB22 | PB23 | PA20, PA25 |
+| J18A-PA12-PA28 | CAN0 | PA24 | PA25 | PA12, PA28 |
+| J18A-PB16-PB17 | CAN1 | PB14 | PB15 | PB16, PB17 |
+
+The G18A uses PB22 and PB23
+because PA25 is required as a low output. The TCAN334 builds leave both
+outputs low through application handoff. Preserve those settings in the
+application. All use the same 500 kbit/s protocol and `upload.py`. The
+Linux interface name is independent of the target CAN controller.
+
 ## Prepare the application
 
 Set flash origin to 0x2000 and length as below in the application's linker
@@ -40,12 +61,12 @@ the vector table, excluding bootloader, configuration words and metadata.
 | 18 | 256 KiB | 253696 | 32 KiB |
 
 The loader restores the 4 MHz CPU clock, stops SysTick, disconnects the CAN
-pins and puts CAN0 in initialization mode before branching. Initialize all
+pins and puts the selected CAN controller in initialization mode before branching. Initialize all
 application peripherals and clocks normally.
 
 ## Upload
 
-Connect PA24 (CAN0 TX) and PA25 (CAN0 RX), function G, through an enabled
+Connect the pins listed above (generic builds use PA24 TX and PA25 RX) through an enabled
 CAN transceiver to a terminated bus with a Linux CAN adapter. Generic builds leave PA22
 untouched. For the E16A board with TCAN1044ADDFRQ1, use `make bench-board`
 and flash `build/ATSAMC21E16A-pa22.bin`. This build drives PA22 low to

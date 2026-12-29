@@ -12,7 +12,7 @@ bench-board:
 firmware: $(OUT).bin
 all:
 	@set -e; for p in $(PARTS); do $(MAKE) --no-print-directory PART=$$p firmware; done
-$(OUT).bin: boot.c can0.h boot.ld Makefile
+$(OUT).bin: boot.c can_bus.h board.h boot.ld Makefile
 	mkdir -p build
 	$(XC)-gcc $(BOARD_FLAGS) -mprocessor=$(PART) -mdfp=$(DFP) -Os -Wall -Wextra -Werror -mno-device-startup-code -ffreestanding -nostdlib -Wl,-Tboot.ld,-Map=$(OUT).map boot.c -o $(OUT).elf
 	$(XC)-objcopy -O binary -j .text $(OUT).elf $@
@@ -21,7 +21,17 @@ test:
 
 .PHONY: probe
 probe: $(OUT)-probe.bin
-$(OUT)-probe.bin: probe.c can0.h boot.ld Makefile
+$(OUT)-probe.bin: probe.c can_bus.h board.h boot.ld Makefile
 	mkdir -p build
 	$(XC)-gcc $(BOARD_FLAGS) -mprocessor=$(PART) -mdfp=$(DFP) -Os -Wall -Wextra -Werror -mno-device-startup-code -ffreestanding -nostdlib -Wl,--defsym=PROBE=1,-Tboot.ld probe.c -o $(OUT)-probe.elf
 	$(XC)-objcopy -O binary -j .text $(OUT)-probe.elf $@
+
+# Each board gets its own ELF, map, binary and matching test application.
+TCAN334_BOARDS = E16A-PA19-PA22 E16A-PA22-PA23 G18A-PA20-PA25 J18A-PA12-PA28 J18A-PB16-PB17
+.PHONY: tcan334 $(TCAN334_BOARDS)
+tcan334: $(TCAN334_BOARDS)
+$(TCAN334_BOARDS): fields = $(subst -, ,$@)
+$(TCAN334_BOARDS):
+	$(MAKE) --no-print-directory PART=ATSAMC21$(word 1,$(fields)) \
+	    OUT=build/ATSAMC21$@-TCAN334 \
+	    BOARD_FLAGS=-DTCAN334_$(word 2,$(fields))_$(word 3,$(fields)) firmware probe

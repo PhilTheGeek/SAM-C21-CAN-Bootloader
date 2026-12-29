@@ -2,7 +2,7 @@
 #include <xc.h>
 #include <stdint.h>
 
-#define C CAN0_REGS
+#include "board.h"
 #define INIT CAN_CCCR_INIT_Msk
 
 static volatile uint32_t filter, rx[4], tx[4];
@@ -13,12 +13,12 @@ static void clock_div(unsigned div) {
 }
 
 static void can_init(void) {
-    MCLK_REGS->MCLK_AHBMASK |= MCLK_AHBMASK_CAN0_Msk;
-    GCLK_REGS->GCLK_PCHCTRL[CAN0_GCLK_ID] = GCLK_PCHCTRL_CHEN_Msk;
-    while (!(GCLK_REGS->GCLK_PCHCTRL[CAN0_GCLK_ID] & GCLK_PCHCTRL_CHEN_Msk)) {}
-    PORT_REGS->GROUP[0].PORT_PMUX[12] = 0x66;
-    PORT_REGS->GROUP[0].PORT_PINCFG[24] = PORT_PINCFG_PMUXEN_Msk;
-    PORT_REGS->GROUP[0].PORT_PINCFG[25] = PORT_PINCFG_PMUXEN_Msk | PORT_PINCFG_INEN_Msk;
+    MCLK_REGS->MCLK_AHBMASK |= CAN_AHB;
+    GCLK_REGS->GCLK_PCHCTRL[CAN_CLOCK] = GCLK_PCHCTRL_CHEN_Msk;
+    while (!(GCLK_REGS->GCLK_PCHCTRL[CAN_CLOCK] & GCLK_PCHCTRL_CHEN_Msk)) {}
+    CAN_PORT.PORT_PMUX[CAN_TX / 2] = 0x66;
+    CAN_PORT.PORT_PINCFG[CAN_TX] = PORT_PINCFG_PMUXEN_Msk;
+    CAN_PORT.PORT_PINCFG[CAN_RX] = PORT_PINCFG_PMUXEN_Msk | PORT_PINCFG_INEN_Msk;
     C->CAN_CCCR = INIT;
     while (!(C->CAN_CCCR & INIT)) {}
     C->CAN_CCCR = INIT | CAN_CCCR_CCE_Msk;
@@ -30,10 +30,10 @@ static void can_init(void) {
     C->CAN_SIDFC = CAN_SIDFC_LSS(1) | ((uintptr_t)&filter & 0xfffc);
     C->CAN_RXF0C = CAN_RXF0C_F0S(1) | ((uintptr_t)rx & 0xfffc);
     C->CAN_TXBC = CAN_TXBC_NDTB(1) | ((uintptr_t)tx & 0xfffc);
-#ifdef TCAN1044_PA22
+#ifdef LOW_MASK
     // CAN TX is recessive in INIT. Allow 20 us for STB to normal at 16 MHz.
-    PORT_REGS->GROUP[0].PORT_OUTCLR = 1u << 22;
-    PORT_REGS->GROUP[0].PORT_DIRSET = 1u << 22;
+    PORT_REGS->GROUP[LOW_GROUP].PORT_OUTCLR = LOW_MASK;
+    PORT_REGS->GROUP[LOW_GROUP].PORT_DIRSET = LOW_MASK;
     for (unsigned i = 0; i < 400; ++i) __NOP();
 #endif
     C->CAN_CCCR = 0;

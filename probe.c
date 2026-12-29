@@ -1,5 +1,5 @@
 // Bench application. Report the vector table installed by the loader.
-#include "can0.h"
+#include "can_bus.h"
 
 void reset(void);
 static void fault(void) { for (;;) {} }

@@ -1,7 +1,7 @@
 #include <xc.h>
 #include <stdint.h>
 #include <stdbool.h>
-#include "can0.h"
+#include "can_bus.h"
 
 #define APP 0x2000u
 #define META (FLASH_SIZE - 256u)
@@ -60,9 +60,9 @@ static void launch(unsigned ctrl) {
     // Return STB to its internal pull-up before handing over to the app.
     PORT_REGS->GROUP[0].PORT_DIRCLR = 1u << 22;
 #endif
-    PORT_REGS->GROUP[0].PORT_PINCFG[24] = 0;
-    PORT_REGS->GROUP[0].PORT_PINCFG[25] = 0;
-    GCLK_REGS->GCLK_PCHCTRL[CAN0_GCLK_ID] = 0;
+    CAN_PORT.PORT_PINCFG[CAN_TX] = 0;
+    CAN_PORT.PORT_PINCFG[CAN_RX] = 0;
+    GCLK_REGS->GCLK_PCHCTRL[CAN_CLOCK] = 0;
     clock_div(12);
     N->NVMCTRL_CTRLB = ctrl;
     SCB->VTOR = APP;
