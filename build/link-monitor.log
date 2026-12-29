@@ -1,0 +1,8 @@
+11: can0: <NOARP,ECHO> mtu 16 qdisc pfifo_fast state DOWN group default 
+    link/can 
+11: can0: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP group default 
+    link/can 
+11: can0: <NOARP,ECHO> mtu 16 qdisc pfifo_fast state DOWN group default 
+    link/can 
+11: can0: <NOARP,UP,LOWER_UP,ECHO> mtu 16 qdisc pfifo_fast state UP group default 
+    link/can 
