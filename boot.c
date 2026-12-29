@@ -122,7 +122,7 @@ void reset(void) {
             }
         } else continue;
         if (status && op) size = 0;
-        tx[0] = 0x580u << 18;
+        tx[0] = 0x680u << 18;
         tx[1] = 8u << 16;
         tx[2] = op;
         tx[3] = status;

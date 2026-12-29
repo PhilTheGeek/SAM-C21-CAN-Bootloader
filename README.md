@@ -90,7 +90,7 @@ the full image. Successful verification triggers a reset.
 
 ## Wire protocol
 
-Classical CAN, standard ID 0x600 request and 0x580 reply, DLC 8, two
+Classical CAN, standard ID 0x700 request and 0x680 reply, DLC 8, two
 little-endian uint32 fields. Wait for each reply before sending the next
 request. Replies echo the first field and return zero on success except
 for discovery. Status 2 indicates flash failure and 3 indicates CRC or

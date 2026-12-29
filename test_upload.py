@@ -15,11 +15,11 @@ class Bus:
 
     def send(self, frame):
         ident, length, payload = u.FRAME.unpack(frame)
-        assert (ident, length) == (0x600, 8)
+        assert (ident, length) == (0x700, 8)
         op, data = u.WORDS.unpack(payload)
         self.requests.append((op, data))
         status = {0: 24320, 2: self.error}.get(op, 0)
-        self.reply = u.FRAME.pack(0x580, 8, u.WORDS.pack(op, status))
+        self.reply = u.FRAME.pack(0x680, 8, u.WORDS.pack(op, status))
 
     def recv(self, length):
         if len(self.requests) == 3:
@@ -68,7 +68,7 @@ class BenchTest(unittest.TestCase):
                 super().send(frame)
                 op, _ = self.requests[-1]
                 if op == 0:
-                    self.reply = u.FRAME.pack(0x580, 8, u.WORDS.pack(0, 57088))
+                    self.reply = u.FRAME.pack(0x680, 8, u.WORDS.pack(0, 57088))
                 if op == 2:
                     self.error = 0
 
@@ -94,5 +94,5 @@ class SocketConfigTest(unittest.TestCase):
         u.configure_bus(bus, 'can0')
         bus.setsockopt.assert_called_once_with(
             socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
-            struct.pack('=II', 0x580, 0xC00007FF))
+            struct.pack('=II', 0x680, 0xC00007FF))
         bus.bind.assert_called_once_with(('can0',))

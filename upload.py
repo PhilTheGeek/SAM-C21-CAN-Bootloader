@@ -8,7 +8,7 @@ from pathlib import Path
 
 APP = 0x2000
 MAGIC = 0x314E4143
-REQUEST, RESPONSE = 0x600, 0x580
+REQUEST, RESPONSE = 0x700, 0x680
 FRAME = struct.Struct("=IB3x8s")
 WORDS = struct.Struct("<II")
 

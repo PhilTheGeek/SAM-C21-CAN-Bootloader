@@ -25,7 +25,7 @@ static void can_init(void) {
     // 16 MHz / 2 / (1 + 12 + 3) = 500 kbit/s
     C->CAN_NBTP = CAN_NBTP_NBRP(1) | CAN_NBTP_NTSEG1(11) |
                   CAN_NBTP_NTSEG2(2) | CAN_NBTP_NSJW(2);
-    filter = (2u << 30) | (1u << 27) | (0x600u << 16) | 0x7ff;
+    filter = (2u << 30) | (1u << 27) | (0x700u << 16) | 0x7ff;
     C->CAN_GFC = 0x2b; // reject remote and nonmatching frames
     C->CAN_SIDFC = CAN_SIDFC_LSS(1) | ((uintptr_t)&filter & 0xfffc);
     C->CAN_RXF0C = CAN_RXF0C_F0S(1) | ((uintptr_t)rx & 0xfffc);
