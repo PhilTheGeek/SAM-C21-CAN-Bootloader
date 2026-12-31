@@ -60,6 +60,31 @@ the vector table, excluding bootloader, configuration words and metadata.
 | 17 | 128 KiB | 122624 | 16 KiB |
 | 18 | 256 KiB | 253696 | 32 KiB |
 
+### Applications that write persistent settings
+
+The loader checks the CRC of every uploaded byte at each boot. Keep writable
+settings outside the binary and separate from the final metadata row.
+For the E16A application supplied as `default.bin`, reserve the following
+ranges in the application linker script.
+
+| E16A address range | Use |
+|---|---|
+| `0x2000–0xFDFF` | Application, maximum 56,832 bytes (length `0xDE00`) |
+| `0xFE00–0xFEFF` | Settings, one 256-byte row, excluded from the binary |
+| `0xFF00–0xFFFF` | Bootloader metadata |
+
+Point the application's settings read, erase and write routines at
+`0xFE00`. Exclude the row from loadable data, for example with a separate
+`NOLOAD` section. The generic E16A uploader still allows 57,088 bytes,
+so enforce the smaller limit in the application build. A larger upload
+or a chip erase can destroy saved settings.
+
+For the specific 9,888-byte test image, `python3 relocate_default.py`
+reproduces `default-e16a-fixed.bin` from the original `default.bin`.
+It checks the input SHA-256 before changing the two settings pointers.
+This workaround does not migrate existing settings. Back them up before
+updating. For other builds make the change in the application source.
+
 The loader restores the 4 MHz CPU clock, stops SysTick, disconnects the CAN
 pins and puts the selected CAN controller in initialization mode before branching. Initialize all
 application peripherals and clocks normally.
